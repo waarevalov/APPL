@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Consultar Inscripciones</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f9f9f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px;
+    }
+    h1 {
+      color: #E02424;
+    }
+    form {
+      background-color: #fff;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      width: 340px;
+      margin-top: 20px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      background-color: #E02424;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background-color: #b91c1c;
+    }
+    .msg {
+      margin-top: 15px;
+      text-align: center;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Lista de Inscripciones</h1>
+  <button onclick="window.location.href='index.html'">Volver al Formulario</button>
+
+  <table id="tablaInscripciones">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Documento</th>
+        <th>Teléfono</th>
+        <th>Emergencia</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const API_URL = '/api/inscripciones';
+
+    async function cargarInscripciones() {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      const tbody = document.querySelector('#tablaInscripciones tbody');
+      tbody.innerHTML = '';
+
+      data.forEach(ins => {
+        const fila = document.createElement('tr');
+        fila.innerHTML = `
+          <td>${ins.id}</td>
+          <td contenteditable="true">${ins.name}</td>
+          <td contenteditable="true">${ins.document}</td>
+          <td contenteditable="true">${ins.phone}</td>
+          <td contenteditable="true">${ins.emergency}</td>
+          <td>
+            <button onclick="actualizar(${ins.id}, this)">💾 Guardar</button>
+            <button onclick="eliminar(${ins.id})">🗑️ Eliminar</button>
+          </td>
+        `;
+        tbody.appendChild(fila);
+      });
+    }
+
+    async function actualizar(id, btn) {
+      const fila = btn.closest('tr');
+      const [ , name, document, phone, emergency ] = fila.children;
+
+      await fetch(`${API_URL}/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.textContent,
+          document: document.textContent,
+          phone: phone.textContent,
+          emergency: emergency.textContent
+        })
+      });
+
+      alert('✅ Registro actualizado');
+    }
+
+    async function eliminar(id) {
+      if (!confirm('¿Deseas eliminar este registro?')) return;
+      await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+      alert('🗑️ Registro eliminado');
+      cargarInscripciones();
+    }
+
+    cargarInscripciones();
+  </script>
+</body>
+</html>

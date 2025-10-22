@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Formulario de Inscripción</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f9f9f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px;
+    }
+    h1 {
+      color: #E02424;
+    }
+    form {
+      background-color: #fff;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      width: 340px;
+      margin-top: 20px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      background-color: #E02424;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background-color: #b91c1c;
+    }
+    .msg {
+      margin-top: 15px;
+      text-align: center;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>🏍️ Formulario de Inscripción APP - PPL 🏍️</h1>
+
+  <form id="registerForm">
+    <label for="name">Nombre completo:</label>
+    <input type="text" id="name" name="name" required>
+
+    <label for="document">Número de documento:</label>
+    <input type="text" id="document" name="document" required>
+
+    <label for="phone">Número de celular:</label>
+    <input type="tel" id="phone" name="phone" required>
+
+    <label for="emergency">Número de contacto de emergencia:</label>
+    <input type="tel" id="emergency" name="emergency" required>
+
+    <button type="submit">Registrar</button>
+    <button type="button" onclick="window.location.href='consultar.html'">
+consultar
+</button>
+  </form>
+
+  <p class="msg" id="msg"></p>
+
+  <script>
+    const form = document.getElementById('registerForm');
+    const msg = document.getElementById('msg');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const data = {
+        name: document.getElementById('name').value,
+        document: document.getElementById('document').value,
+        phone: document.getElementById('phone').value,
+        emergency: document.getElementById('emergency').value
+      };
+
+      const response = await fetch('/api/inscripciones', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const result = await response.json();
+      msg.textContent = result.message;
+
+      msg.style.color = response.ok ? 'green' : 'red';
+      if (response.ok) form.reset();
+    });
+  </script>
+</body>
+</html>
